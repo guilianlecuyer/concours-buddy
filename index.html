@@ -1,200 +1,614 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prix Buddy d'Or</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏆 Prix Buddy d'Or — Noël 2026</title>
   <style>
-    body{font-family:sans-serif;max-width:550px;margin:auto;padding:12px;background:#fdfaf3;color:#1f2937;}
-    .tab{display:none;} .active{display:block;}
-    .g{border:1px solid #e5e7eb;padding:12px;margin:8px 0;background:#fff;border-radius:10px;}
-    .m{display:none;position:fixed;top:10%;left:50%;transform:translate(-50%,0);background:#fff;border:2px solid #14532d;padding:16px;z-index:9;width:92%;max-width:400px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
-    nav{display:flex;gap:6px;margin-bottom:12px;}
-    nav button{flex:1;padding:9px 10px;cursor:pointer;border:none;border-radius:8px;background:#eee7d5;font-weight:700;}
-    input{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;width:100%;box-sizing:border-box;margin:4px 0 10px;}
-    button.primary{background:#14532d;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;}
-    button.danger{background:#fee2e2;color:#991b1b;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;}
-    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+    :root {
+      --red-dark: #6b0f1a;
+      --red-main: #a31621;
+      --red-light: #d62828;
+      --gold: #d4af37;
+      --gold-light: #f6e27a;
+      --cream: #fffdf7;
+      --card: #ffffff;
+      --text: #2b1d1d;
+      --muted: #6e5a5a;
+      --green: #1f6f43;
+      --shadow: 0 8px 24px rgba(107, 15, 26, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--red-dark) 0%, var(--red-main) 55%, #4a0810 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* Bandeau synchro discret */
+    .status-bar {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      background: #b91c1c;
+      color: #fff;
+      letter-spacing: 0.3px;
+    }
+    .status-bar.ok { background: var(--green); }
+
+    header {
+      text-align: center;
+      padding: 24px 16px 18px;
+      color: #fff;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-size: 1.9rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fff5c0, var(--gold), #fff5c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    header p {
+      font-size: 0.92rem;
+      color: #f9e8e8;
+      margin-top: 6px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Carte prénom */
+    .user-card {
+      background: var(--cream);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .user-card label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--red-dark);
+      white-space: nowrap;
+    }
+    .user-card input {
+      flex: 1;
+      border: 1.5px solid #e2cfa3;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #fff;
+    }
+    .user-card input:focus { border-color: var(--red-main); }
+
+    /* Onglets */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 1.5px solid rgba(246, 226, 122, 0.5);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 11px 6px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--red-dark);
+      border-color: var(--gold-light);
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cartes de contenu */
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid #f0dfb0;
+    }
+    .gift-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #e5d5b0;
+    }
+    .gift-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--red-dark);
+    }
+    .gift-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .gift-score-badge {
+      background: linear-gradient(135deg, var(--red-main), var(--red-dark));
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+      border: 1px solid var(--gold);
+    }
+
+    /* Sliders */
+    .criterion {
+      margin-bottom: 12px;
+    }
+    .criterion-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .criterion-val {
+      color: var(--red-main);
+      font-weight: 800;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f3d6d6, #d4af37);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--red-main);
+      border: 3px solid var(--gold-light);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    /* Boutons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red-light), var(--red-dark));
+      color: #fff;
+      border: 1.5px solid var(--gold);
+      margin-top: 6px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--red-dark);
+    }
+
+    /* Formulaire ajout */
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--red-dark);
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      border: 1.5px solid #e2cfa3;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--red-main); }
+
+    /* Podium visuel */
+    .podium-wrap {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0 22px;
+      padding: 10px 6px 0;
+    }
+    .podium-col {
+      flex: 1;
+      max-width: 190px;
+      text-align: center;
+    }
+    .podium-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .podium-pts {
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .podium-block {
+      border-radius: 14px 14px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 10px;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+      border: 2px solid var(--gold-light);
+    }
+    .rank-1 .podium-block {
+      height: 128px;
+      background: linear-gradient(180deg, #fff099 0%, #d4af37 65%, #9c7a12 100%);
+      color: var(--red-dark);
+      font-size: 1.8rem;
+    }
+    .rank-2 .podium-block {
+      height: 98px;
+      background: linear-gradient(180deg, #f3f4f6 0%, #cbd5e1 100%);
+      color: #334155;
+      font-size: 1.5rem;
+    }
+    .rank-3 .podium-block {
+      height: 76px;
+      background: linear-gradient(180deg, #f5cba7 0%, #c87d44 100%);
+      color: #3f1d0b;
+      font-size: 1.35rem;
+    }
+
+    /* Liste classement */
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--cream);
+      border: 1px solid #eed9a8;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+    .rank-left { display: flex; align-items: center; gap: 10px; }
+    .rank-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--red-main);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--gold);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div id="st" style="background:#6b7280;color:#fff;padding:6px;text-align:center;font-weight:bold;border-radius:8px;margin-bottom:10px;">
-    Connexion au direct...
-  </div>
-  <h1>🏆 Prix Buddy d'Or 🎄</h1>
-  <label for="usr">Prénom :</label>
-  <input id="usr" placeholder="Votre prénom">
 
-  <nav>
-    <button type="button" onclick="tab('v')">Voter</button>
-    <button type="button" onclick="tab('r')">Classement</button>
-    <button type="button" onclick="tab('a')">Ajouter</button>
-  </nav>
+  <div id="statusBar" class="status-bar">⏳ Connexion à la base en direct...</div>
 
-  <div id="v" class="tab active"><h2>Voter</h2><div id="gl"></div></div>
-  <div id="r" class="tab"><h2>Podium & Classement</h2><div id="pd"></div></div>
-  <div id="a" class="tab">
-    <h2>Ajouter un Jouet</h2>
-    <input id="jn" placeholder="Nom du jouet">
-    <button type="button" class="primary" id="addB">Envoyer</button>
-  </div>
+  <header>
+    <div class="badge">🎄 ÉDITION NOËL 2026 🐾</div>
+    <h1>🏆 Prix Buddy d'Or</h1>
+    <p>Note les jouets offerts à Buddy et découvre le grand gagnant en direct !</p>
+  </header>
 
-  <div id="md" class="m">
-    <h3 id="mt" style="margin-top:0;"></h3>
-    Bruyant (0-5) : <input type="number" id="cn" min="0" max="5" value="0">
-    Encombrant (0-5) : <input type="number" id="cb" min="0" max="5" value="0">
-    Ridicule (0-5) : <input type="number" id="cr" min="0" max="5" value="0">
-    Original (0-5) : <input type="number" id="co" min="0" max="5" value="0">
-    <div>Buddy dit : <b id="br">-</b></div>
-    <label for="vc">Commentaire :</label>
-    <input id="vc" placeholder="Optionnel">
-    <div class="row">
-      <button type="button" class="primary" id="sv">Enregistrer</button>
-      <button type="button" onclick="document.getElementById('md').style.display='none'">Fermer</button>
+  <main class="container">
+    <div class="user-card">
+      <label for="voterName">🎅 Ton prénom :</label>
+      <input type="text" id="voterName" placeholder="Ex : Léa, Lucas..." maxlength="24" />
     </div>
-  </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="vote">⭐ Voter</button>
+      <button class="tab-btn" data-tab="podium">🏆 Podium</button>
+      <button class="tab-btn" data-tab="add">🎁 Ajouter</button>
+    </div>
+
+    <!-- Onglet Voter -->
+    <section id="tab-vote" class="panel active">
+      <div id="giftsList" class="empty-state card">Chargement des jouets...</div>
+    </section>
+
+    <!-- Onglet Podium -->
+    <section id="tab-podium" class="panel">
+      <div id="podiumVisual" class="podium-wrap"></div>
+      <div class="card">
+        <div id="rankingList" class="empty-state">Aucun vote enregistré pour le moment.</div>
+      </div>
+    </section>
+
+    <!-- Onglet Ajouter -->
+    <section id="tab-add" class="panel">
+      <div class="card">
+        <h2 style="color:var(--red-dark); margin-bottom:14px; font-size:1.15rem;">🎁 Inscrire un jouet au concours</h2>
+        <div class="form-group">
+          <label for="giftName">Nom du jouet</label>
+          <input type="text" id="giftName" placeholder="Ex : Poulet qui couine géant" maxlength="50" />
+        </div>
+        <div class="form-group">
+          <label for="giftSubmitter">Offert par</label>
+          <input type="text" id="giftSubmitter" placeholder="Ex : Tonton Paul" maxlength="30" />
+        </div>
+        <button id="addGiftBtn" class="btn btn-gold">✨ Ajouter le jouet</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+    import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
 
-    const cfg = {
-      apiKey: "AIzaSyC7R1uk0_zaICRTJo017963s-GZu9mAgfY",
-      authDomain: "buddyproject-62bae.firebaseapp.com",
-      databaseURL: "https://buddyproject-62bae-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "buddyproject-62bae",
-      storageBucket: "buddyproject-62bae.firebasestorage.app",
-      messagingSenderId: "139722078109",
-      appId: "1:139722078109:web:b06459b17e6c2862212174"
+    const firebaseConfig = {
+      databaseURL: "https://buddyproject-62bae-default-rtdb.europe-west1.firebasedatabase.app"
     };
 
-    const app = initializeApp(cfg);
+    const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const giftsRef = ref(db, "gifts");
 
-    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const safeKey = s => s.trim().toLowerCase().replace(/[.#$\[\]/]/g, "_") || "anonyme";
-    const clamp05 = v => Math.max(0, Math.min(5, Number(v) || 0));
+    const CRITERIA = [
+      { key: "noisy", label: "🔊 Bruyant", emoji: "📣" },
+      { key: "bulky", label: "📦 Encombrant", emoji: "🏋️" },
+      { key: "ridiculous", label: "🤣 Ridicule", emoji: "🤡" },
+      { key: "original", label: "✨ Original", emoji: "💡" }
+    ];
 
-    window.tab = id => {
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-    };
+    const statusBar = document.getElementById("statusBar");
+    const voterInput = document.getElementById("voterName");
+    const toastEl = document.getElementById("toast");
 
-    const usr = document.getElementById("usr");
-    usr.value = localStorage.getItem("u") || "";
-    usr.oninput = () => localStorage.setItem("u", usr.value);
-
-    const cn = document.getElementById("cn"), cb = document.getElementById("cb"), cr = document.getElementById("cr"), co = document.getElementById("co"), br = document.getElementById("br");
-    const calc = () => {
-      const s = clamp05(cn.value) + clamp05(cb.value) + clamp05(cr.value) + clamp05(co.value);
-      br.innerText = s > 14 ? "Fuyant 🏃‍♂️" : s > 8 ? "Intrigué 🤔" : "Validé ✅";
-    };
-    [cn, cb, cr, co].forEach(e => e.oninput = calc);
-
-    let actId = null;
-    let latestGifts = {};
-
-    window.opVote = id => {
-      const g = latestGifts[id];
-      if (!g) return;
-      actId = id;
-      const key = safeKey(usr.value);
-      const prev = g.votes?.[key];
-      cn.value = prev?.noise ?? 0;
-      cb.value = prev?.bulk ?? 0;
-      cr.value = prev?.ridicule ?? 0;
-      co.value = prev?.original ?? 0;
-      document.getElementById("vc").value = prev?.comment ?? "";
-      document.getElementById("mt").innerText = "Voter : " + g.name;
-      calc();
-      document.getElementById("md").style.display = "block";
-    };
-
-    document.getElementById("sv").onclick = () => {
-      const u = usr.value.trim();
-      if (!u) return alert("Prénom requis");
-      const noise = clamp05(cn.value), bulk = clamp05(cb.value), ridicule = clamp05(cr.value), original = clamp05(co.value);
-      const total = noise + bulk + ridicule + original;
-      set(ref(db, `gifts/${actId}/votes/${safeKey(u)}`), {
-        voter: u, noise, bulk, ridicule, original, total,
-        comment: document.getElementById("vc").value.trim()
-      });
-      document.getElementById("md").style.display = "none";
-    };
-
-    document.getElementById("addB").onclick = () => {
-      const name = document.getElementById("jn").value.trim();
-      if (!name) return;
-      push(ref(db, "gifts"), { name, submittedBy: usr.value.trim() || "Anonyme" });
-      document.getElementById("jn").value = "";
-      window.tab("v");
-    };
-
-    window.del = id => {
-      if (confirm("Supprimer ce jouet ?")) remove(ref(db, `gifts/${id}`));
-    };
-
-    onValue(ref(db, ".info/connected"), s => {
-      const st = document.getElementById("st");
-      st.style.background = s.val() ? "#15803d" : "#b91c1c";
-      st.innerText = s.val() ? "En direct — synchro active" : "Déconnecté / vérifie config ou règles";
+    voterInput.value = localStorage.getItem("buddy_voter_name") || "";
+    voterInput.addEventListener("input", () => {
+      localStorage.setItem("buddy_voter_name", voterInput.value.trim());
     });
 
-    onValue(ref(db, "gifts"), snap => {
-      const data = snap.val() || {};
-      latestGifts = data;
-      const gl = document.getElementById("gl");
-      const rList = [];
-      gl.innerHTML = "";
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
 
-      Object.keys(data).forEach(id => {
-        const g = data[id];
-        const votes = g.votes || {};
-        const vKeys = Object.keys(votes);
-        let n = 0, b = 0, r = 0, o = 0, tot = 0;
-        const comments = [];
-        vKeys.forEach(k => {
-          const v = votes[k] || {};
-          n += clamp05(v.noise);
-          b += clamp05(v.bulk);
-          r += clamp05(v.ridicule);
-          o += clamp05(v.original);
-          tot += Number(v.total ?? (clamp05(v.noise) + clamp05(v.bulk) + clamp05(v.ridicule) + clamp05(v.original)));
-          if (v.comment) comments.push(`${esc(v.voter || k)} : ${esc(v.comment)}`);
-        });
-        const ct = vKeys.length;
-        const avg = ct ? tot / ct : 0;
-        rList.push({
-          name: g.name, ct, avg,
-          noise: ct ? n / ct : 0,
-          bulk: ct ? b / ct : 0,
-          ridicule: ct ? r / ct : 0,
-          original: ct ? o / ct : 0,
-          comments
-        });
+    // Navigation onglets
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
 
-        gl.innerHTML += `<div class="g row">
-          <div><b>${esc(g.name)}</b><br><small>par ${esc(g.submittedBy || "Anonyme")} • ${ct} vote(s)</small></div>
-          <div class="row">
-            <button type="button" class="primary" onclick="opVote('${esc(id)}')">Voter</button>
-            <button type="button" class="danger" onclick="del('${esc(id)}')">❌</button>
+    // Calcul moyenne d'un jouet
+    function computeStats(gift) {
+      const votes = gift.votes ? Object.values(gift.votes) : [];
+      if (!votes.length) return { avg: 0, count: 0 };
+      let total = 0;
+      votes.forEach(v => {
+        total += (Number(v.noisy) || 0) + (Number(v.bulky) || 0) + (Number(v.ridiculous) || 0) + (Number(v.original) || 0);
+      });
+      return { avg: total / votes.length, count: votes.length };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    // Rendu de la liste de vote
+    function renderVotes(data) {
+      const container = document.getElementById("giftsList");
+      if (!data || !Object.keys(data).length) {
+        container.className = "empty-state card";
+        container.innerHTML = "🎁 Aucun jouet inscrit pour l'instant.<br>Va dans l'onglet <b>Ajouter</b> pour commencer !";
+        return;
+      }
+      container.className = "";
+      const myKey = voterInput.value.trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+
+      container.innerHTML = Object.entries(data).map(([id, gift]) => {
+        const stats = computeStats(gift);
+        const existingVote = (myKey && gift.votes && gift.votes[myKey]) ? gift.votes[myKey] : null;
+        const slidersHtml = CRITERIA.map(c => {
+          const val = existingVote ? Number(existingVote[c.key] || 0) : 3;
+          return `
+            <div class="criterion">
+              <div class="criterion-top">
+                <span>${c.label}</span>
+                <span class="criterion-val" id="val-${id}-${c.key}">${val} / 5</span>
+              </div>
+              <input type="range" min="0" max="5" step="1" value="${val}"
+                id="range-${id}-${c.key}"
+                oninput="document.getElementById('val-${id}-${c.key}').textContent = this.value + ' / 5'" />
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="card">
+            <div class="gift-header">
+              <div>
+                <div class="gift-title">🎁 ${escapeHtml(gift.name)}</div>
+                <div class="gift-meta">Offert par ${escapeHtml(gift.submitter || "Anonyme")} · ${stats.count} vote${stats.count > 1 ? "s" : ""}</div>
+              </div>
+              <div class="gift-score-badge">${stats.avg.toFixed(1)} / 20</div>
+            </div>
+            ${slidersHtml}
+            <button class="btn btn-primary" onclick="window.saveVote('${id}')">
+              ${existingVote ? "🔄 Mettre à jour mon vote" : "✅ Valider mon vote"}
+            </button>
           </div>
-        </div>`;
-      });
+        `;
+      }).join("");
+    }
 
-      rList.sort((x, y) => y.avg - x.avg);
-      const pd = document.getElementById("pd");
-      pd.innerHTML = rList.length ? "" : "<div class='g'>Aucun jouet pour l'instant.</div>";
-      rList.forEach((g, i) => {
-        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "🔹";
-        const pl = g.avg > 14 ? "Le Père Noël est en panique !" : g.avg > 8 ? "Buddy y réfléchit à deux fois." : "Validation tranquille.";
-        pd.innerHTML += `<div class="g">
-          <h3 style="margin:0 0 4px;">${medal} ${esc(g.name)} (${g.avg.toFixed(1)}/20)</h3>
-          <small>B:${g.noise.toFixed(1)} | E:${g.bulk.toFixed(1)} | R:${g.ridicule.toFixed(1)} | O:${g.original.toFixed(1)} • ${g.ct} vote(s)</small>
-          <p style="margin:6px 0;"><i>"${pl}"</i></p>
-          ${g.comments.length ? `<small>${g.comments.join(" • ")}</small>` : ""}
-        </div>`;
+    // Rendu Podium visuel + classement
+    function renderPodium(data) {
+      const podiumEl = document.getElementById("podiumVisual");
+      const listEl = document.getElementById("rankingList");
+      if (!data || !Object.keys(data).length) {
+        podiumEl.innerHTML = "";
+        listEl.innerHTML = "Aucun jouet inscrit pour le moment.";
+        return;
+      }
+
+      const ranked = Object.entries(data).map(([id, gift]) => ({
+        id,
+        name: gift.name,
+        submitter: gift.submitter || "Anonyme",
+        ...computeStats(gift)
+      })).sort((a, b) => b.avg - a.avg || b.count - a.count);
+
+      const order = [ranked[1], ranked[0], ranked[2]]; // 2e, 1er, 3e
+      const classes = ["rank-2", "rank-1", "rank-3"];
+      const medals = ["🥈", "🥇", "🥉"];
+
+      podiumEl.innerHTML = order.map((item, i) => {
+        if (!item) return `<div class="podium-col"></div>`;
+        return `
+          <div class="podium-col ${classes[i]}">
+            <div class="podium-name">${escapeHtml(item.name)}</div>
+            <div class="podium-pts">${item.avg.toFixed(1)} / 20</div>
+            <div class="podium-block">${medals[i]}</div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.innerHTML = ranked.map((item, idx) => `
+        <div class="rank-row">
+          <div class="rank-left">
+            <div class="rank-num">${idx + 1}</div>
+            <div>
+              <div style="font-weight:800; color:var(--red-dark);">${escapeHtml(item.name)}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">Par ${escapeHtml(item.submitter)} · ${item.count} vote${item.count > 1 ? "s" : ""}</div>
+            </div>
+          </div>
+          <div style="font-weight:900; color:var(--red-main); font-size:1rem;">${item.avg.toFixed(1)} pts</div>
+        </div>
+      `).join("");
+    }
+
+    // Sauvegarde vote
+    window.saveVote = async (giftId) => {
+      const rawName = voterInput.value.trim();
+      if (!rawName) {
+        showToast("🎅 Entre d'abord ton prénom en haut !");
+        voterInput.focus();
+        return;
+      }
+      const userKey = rawName.toLowerCase().replace(/[^a-z0-9]/g, "_") || "invite";
+      const voteData = { voter: rawName, updatedAt: Date.now() };
+      CRITERIA.forEach(c => {
+        voteData[c.key] = Number(document.getElementById(`range-${giftId}-${c.key}`).value);
       });
+      await set(ref(db, `gifts/${giftId}/votes/${userKey}`), voteData);
+      showToast("✅ Vote enregistré !");
+    };
+
+    // Ajout jouet
+    document.getElementById("addGiftBtn").addEventListener("click", async () => {
+      const nameEl = document.getElementById("giftName");
+      const subEl = document.getElementById("giftSubmitter");
+      const name = nameEl.value.trim();
+      const submitter = subEl.value.trim() || voterInput.value.trim() || "Anonyme";
+      if (!name) {
+        showToast("🎁 Indique le nom du jouet !");
+        nameEl.focus();
+        return;
+      }
+      await push(giftsRef, { name, submitter, createdAt: Date.now() });
+      nameEl.value = "";
+      subEl.value = "";
+      showToast("🎄 Jouet ajouté au concours !");
+      document.querySelector('[data-tab="vote"]').click();
+    });
+
+    // Écoute temps réel
+    onValue(giftsRef, (snapshot) => {
+      statusBar.textContent = "🟢 En direct — synchro active";
+      statusBar.classList.add("ok");
+      const data = snapshot.val();
+      renderVotes(data);
+      renderPodium(data);
+    }, (error) => {
+      statusBar.textContent = "🔴 Déconnecté — vérifie config ou règles";
+      statusBar.classList.remove("ok");
+      console.error(error);
     });
   </script>
 </body>
