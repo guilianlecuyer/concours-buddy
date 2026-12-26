@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prix Buddy d'Or</title>
+  <style>
+    body{font-family:sans-serif;max-width:550px;margin:auto;padding:12px;background:#fdfaf3;color:#1f2937;}
+    .tab{display:none;} .active{display:block;}
+    .g{border:1px solid #e5e7eb;padding:12px;margin:8px 0;background:#fff;border-radius:10px;}
+    .m{display:none;position:fixed;top:10%;left:50%;transform:translate(-50%,0);background:#fff;border:2px solid #14532d;padding:16px;z-index:9;width:92%;max-width:400px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+    nav{display:flex;gap:6px;margin-bottom:12px;}
+    nav button{flex:1;padding:9px 10px;cursor:pointer;border:none;border-radius:8px;background:#eee7d5;font-weight:700;}
+    input{padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;width:100%;box-sizing:border-box;margin:4px 0 10px;}
+    button.primary{background:#14532d;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;}
+    button.danger{background:#fee2e2;color:#991b1b;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  </style>
+</head>
+<body>
+  <div id="st" style="background:#6b7280;color:#fff;padding:6px;text-align:center;font-weight:bold;border-radius:8px;margin-bottom:10px;">
+    Connexion au direct...
+  </div>
+  <h1>🏆 Prix Buddy d'Or 🎄</h1>
+  <label for="usr">Prénom :</label>
+  <input id="usr" placeholder="Votre prénom">
+
+  <nav>
+    <button type="button" onclick="tab('v')">Voter</button>
+    <button type="button" onclick="tab('r')">Classement</button>
+    <button type="button" onclick="tab('a')">Ajouter</button>
+  </nav>
+
+  <div id="v" class="tab active"><h2>Voter</h2><div id="gl"></div></div>
+  <div id="r" class="tab"><h2>Podium & Classement</h2><div id="pd"></div></div>
+  <div id="a" class="tab">
+    <h2>Ajouter un Jouet</h2>
+    <input id="jn" placeholder="Nom du jouet">
+    <button type="button" class="primary" id="addB">Envoyer</button>
+  </div>
+
+  <div id="md" class="m">
+    <h3 id="mt" style="margin-top:0;"></h3>
+    Bruyant (0-5) : <input type="number" id="cn" min="0" max="5" value="0">
+    Encombrant (0-5) : <input type="number" id="cb" min="0" max="5" value="0">
+    Ridicule (0-5) : <input type="number" id="cr" min="0" max="5" value="0">
+    Original (0-5) : <input type="number" id="co" min="0" max="5" value="0">
+    <div>Buddy dit : <b id="br">-</b></div>
+    <label for="vc">Commentaire :</label>
+    <input id="vc" placeholder="Optionnel">
+    <div class="row">
+      <button type="button" class="primary" id="sv">Enregistrer</button>
+      <button type="button" onclick="document.getElementById('md').style.display='none'">Fermer</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";
+
+    const cfg = {
+      apiKey: "AIzaSyC7R1uk0_zaICRTJo017963s-GZu9mAgfY",
+      authDomain: "buddyproject-62bae.firebaseapp.com",
+      databaseURL: "https://buddyproject-62bae-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "buddyproject-62bae",
+      storageBucket: "buddyproject-62bae.firebasestorage.app",
+      messagingSenderId: "139722078109",
+      appId: "1:139722078109:web:b06459b17e6c2862212174"
+    };
+
+    const app = initializeApp(cfg);
+    const db = getDatabase(app);
+
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const safeKey = s => s.trim().toLowerCase().replace(/[.#$\[\]/]/g, "_") || "anonyme";
+    const clamp05 = v => Math.max(0, Math.min(5, Number(v) || 0));
+
+    window.tab = id => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    };
+
+    const usr = document.getElementById("usr");
+    usr.value = localStorage.getItem("u") || "";
+    usr.oninput = () => localStorage.setItem("u", usr.value);
+
+    const cn = document.getElementById("cn"), cb = document.getElementById("cb"), cr = document.getElementById("cr"), co = document.getElementById("co"), br = document.getElementById("br");
+    const calc = () => {
+      const s = clamp05(cn.value) + clamp05(cb.value) + clamp05(cr.value) + clamp05(co.value);
+      br.innerText = s > 14 ? "Fuyant 🏃‍♂️" : s > 8 ? "Intrigué 🤔" : "Validé ✅";
+    };
+    [cn, cb, cr, co].forEach(e => e.oninput = calc);
+
+    let actId = null;
+    let latestGifts = {};
+
+    window.opVote = id => {
+      const g = latestGifts[id];
+      if (!g) return;
+      actId = id;
+      const key = safeKey(usr.value);
+      const prev = g.votes?.[key];
+      cn.value = prev?.noise ?? 0;
+      cb.value = prev?.bulk ?? 0;
+      cr.value = prev?.ridicule ?? 0;
+      co.value = prev?.original ?? 0;
+      document.getElementById("vc").value = prev?.comment ?? "";
+      document.getElementById("mt").innerText = "Voter : " + g.name;
+      calc();
+      document.getElementById("md").style.display = "block";
+    };
+
+    document.getElementById("sv").onclick = () => {
+      const u = usr.value.trim();
+      if (!u) return alert("Prénom requis");
+      const noise = clamp05(cn.value), bulk = clamp05(cb.value), ridicule = clamp05(cr.value), original = clamp05(co.value);
+      const total = noise + bulk + ridicule + original;
+      set(ref(db, `gifts/${actId}/votes/${safeKey(u)}`), {
+        voter: u, noise, bulk, ridicule, original, total,
+        comment: document.getElementById("vc").value.trim()
+      });
+      document.getElementById("md").style.display = "none";
+    };
+
+    document.getElementById("addB").onclick = () => {
+      const name = document.getElementById("jn").value.trim();
+      if (!name) return;
+      push(ref(db, "gifts"), { name, submittedBy: usr.value.trim() || "Anonyme" });
+      document.getElementById("jn").value = "";
+      window.tab("v");
+    };
+
+    window.del = id => {
+      if (confirm("Supprimer ce jouet ?")) remove(ref(db, `gifts/${id}`));
+    };
+
+    onValue(ref(db, ".info/connected"), s => {
+      const st = document.getElementById("st");
+      st.style.background = s.val() ? "#15803d" : "#b91c1c";
+      st.innerText = s.val() ? "En direct — synchro active" : "Déconnecté / vérifie config ou règles";
+    });
+
+    onValue(ref(db, "gifts"), snap => {
+      const data = snap.val() || {};
+      latestGifts = data;
+      const gl = document.getElementById("gl");
+      const rList = [];
+      gl.innerHTML = "";
+
+      Object.keys(data).forEach(id => {
+        const g = data[id];
+        const votes = g.votes || {};
+        const vKeys = Object.keys(votes);
+        let n = 0, b = 0, r = 0, o = 0, tot = 0;
+        const comments = [];
+        vKeys.forEach(k => {
+          const v = votes[k] || {};
+          n += clamp05(v.noise);
+          b += clamp05(v.bulk);
+          r += clamp05(v.ridicule);
+          o += clamp05(v.original);
+          tot += Number(v.total ?? (clamp05(v.noise) + clamp05(v.bulk) + clamp05(v.ridicule) + clamp05(v.original)));
+          if (v.comment) comments.push(`${esc(v.voter || k)} : ${esc(v.comment)}`);
+        });
+        const ct = vKeys.length;
+        const avg = ct ? tot / ct : 0;
+        rList.push({
+          name: g.name, ct, avg,
+          noise: ct ? n / ct : 0,
+          bulk: ct ? b / ct : 0,
+          ridicule: ct ? r / ct : 0,
+          original: ct ? o / ct : 0,
+          comments
+        });
+
+        gl.innerHTML += `<div class="g row">
+          <div><b>${esc(g.name)}</b><br><small>par ${esc(g.submittedBy || "Anonyme")} • ${ct} vote(s)</small></div>
+          <div class="row">
+            <button type="button" class="primary" onclick="opVote('${esc(id)}')">Voter</button>
+            <button type="button" class="danger" onclick="del('${esc(id)}')">❌</button>
+          </div>
+        </div>`;
+      });
+
+      rList.sort((x, y) => y.avg - x.avg);
+      const pd = document.getElementById("pd");
+      pd.innerHTML = rList.length ? "" : "<div class='g'>Aucun jouet pour l'instant.</div>";
+      rList.forEach((g, i) => {
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "🔹";
+        const pl = g.avg > 14 ? "Le Père Noël est en panique !" : g.avg > 8 ? "Buddy y réfléchit à deux fois." : "Validation tranquille.";
+        pd.innerHTML += `<div class="g">
+          <h3 style="margin:0 0 4px;">${medal} ${esc(g.name)} (${g.avg.toFixed(1)}/20)</h3>
+          <small>B:${g.noise.toFixed(1)} | E:${g.bulk.toFixed(1)} | R:${g.ridicule.toFixed(1)} | O:${g.original.toFixed(1)} • ${g.ct} vote(s)</small>
+          <p style="margin:6px 0;"><i>"${pl}"</i></p>
+          ${g.comments.length ? `<small>${g.comments.join(" • ")}</small>` : ""}
+        </div>`;
+      });
+    });
+  </script>
+</body>
+</html>
